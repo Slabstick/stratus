@@ -9,6 +9,18 @@ export interface AdminOptions {
     page?: string;
     /** For "until". Default: Europe/Berlin. */
     timeZone?: string;
+    /** How the admin page addresses its users: formal "sie" (default) or informal "du". */
+    address?: Address;
 }
+export type Address = "sie" | "du";
+/** The only sentences that depend on the form of address; everything else is neutral. */
+interface Texts {
+    errorsIntro: string;
+    untilHelp: string;
+    previewHelp: string;
+    guideSaving: string;
+}
+export declare const TEXTS: Record<Address, Texts>;
 export declare function statusText(notice: Notice | null, now: Date, timeZone: string): string;
 export declare function admin(options: AdminOptions): Handler;
+export {};

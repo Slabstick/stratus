@@ -1,6 +1,6 @@
 {
   "name": "stratus",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A self-edited notice for static sites on Cloudflare Pages: Pages Functions, KV and Cloudflare Access.",
   "license": "MIT",
   "type": "module",

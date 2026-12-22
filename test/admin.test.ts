@@ -196,3 +196,24 @@ test("statusText", () => {
   assert.match(statusText({ ...initial, enabled: false }, now, "Europe/Berlin"), /^Ausgeblendet/);
   assert.match(statusText(null, now, "Europe/Berlin"), /^Noch nichts gespeichert/);
 });
+
+test("address: formal by default, informal with address du", async () => {
+  const formal = await (await handler({ request: new Request(`${LOCAL}/verwaltung/`), env: localEnv() })).text();
+  assert.match(formal, /bis Sie sie ausblenden/);
+  assert.match(formal, /mit Ihren Angaben/);
+  assert.match(formal, /was Sie speichern/);
+
+  const informal = admin({ render, initial, address: "du" });
+  const page = await (await informal({ request: new Request(`${LOCAL}/verwaltung/`), env: localEnv() })).text();
+  assert.match(page, /bis du sie ausblendest/);
+  assert.match(page, /mit deinen Angaben/);
+  assert.match(page, /was du speicherst/);
+  assert.doesNotMatch(page, /\b(Sie speichern|Ihre[nr]?)\b/);
+
+  const failed = await informal({
+    request: post("/verwaltung/", { enabled: "yes", text: "", until: "2030-02-31" }),
+    env: localEnv(),
+  });
+  assert.equal(failed.status, 422);
+  assert.match(await failed.text(), /Bitte prüfe deine Angaben/);
+});

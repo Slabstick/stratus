@@ -116,11 +116,12 @@ render nothing. More helpers: `withLineBreaks(text, transform?)` turns lines int
 
 ```ts
 homepage({ render, timeZone: "Europe/Berlin", cacheSeconds: 60 });
-admin({ render, initial, page: "/", timeZone: "Europe/Berlin" });
+admin({ render, initial, page: "/", timeZone: "Europe/Berlin", address: "sie" });
 ```
 
 `initial` fills the form as long as nothing is saved in KV, e.g. a first notice when moving a
-site. `page` is the page with the placeholder that the preview shows.
+site. `page` is the page with the placeholder that the preview shows. `address` sets how the
+admin page speaks to its users: formal `"sie"` (default) or informal `"du"`.
 
 ## Trying it locally
 

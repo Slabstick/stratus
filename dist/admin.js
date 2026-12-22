@@ -8,6 +8,20 @@ import { inject, safeRender, withoutConditionals } from "./homepage.js";
 import { KEY } from "./env.js";
 import { checkAccess } from "./access.js";
 export const BASE = "/verwaltung";
+export const TEXTS = {
+    sie: {
+        errorsIntro: "Bitte prüfen Sie Ihre Angaben, es wurde noch nichts gespeichert:",
+        untilHelp: "Ab 0 Uhr an diesem Tag ist die Anzeige verschwunden. Leer lassen, wenn sie bleiben soll, bis Sie sie ausblenden.",
+        previewHelp: "So sieht die Startseite mit Ihren Angaben aus, auch wenn die Anzeige ausgeblendet ist. Nach dem Speichern ist die Änderung spätestens nach einer Minute online.",
+        guideSaving: "Die Vorschau unten zeigt beim Tippen, wie die Startseite aussehen wird. Öffentlich wird erst, was Sie speichern, spätestens nach einer Minute.",
+    },
+    du: {
+        errorsIntro: "Bitte prüfe deine Angaben, es wurde noch nichts gespeichert:",
+        untilHelp: "Ab 0 Uhr an diesem Tag ist die Anzeige verschwunden. Leer lassen, wenn sie bleiben soll, bis du sie ausblendest.",
+        previewHelp: "So sieht die Startseite mit deinen Angaben aus, auch wenn die Anzeige ausgeblendet ist. Nach dem Speichern ist die Änderung spätestens nach einer Minute online.",
+        guideSaving: "Die Vorschau unten zeigt beim Tippen, wie die Startseite aussehen wird. Öffentlich wird erst, was du speicherst, spätestens nach einer Minute.",
+    },
+};
 function germanDate(iso) {
     const [year, month, day] = iso.split("-");
     return `${day}.${month}.${year}`;
@@ -115,7 +129,8 @@ function entryFields(entry, n) {
 </fieldset>`;
 }
 /** Short help behind a disclosure, so the form stays uncluttered. */
-const GUIDE = html `<details class="guide">
+function guide(texts) {
+    return html `<details class="guide">
 <summary>So funktioniert diese Seite</summary>
 <div>
 <h2>Anzeigen und ausblenden</h2>
@@ -129,13 +144,14 @@ const GUIDE = html `<details class="guide">
 <li>Entfernen: Haken bei „Diesen Eintrag löschen“ setzen und speichern.</li>
 </ul>
 <h2>Vorschau und Speichern</h2>
-<p>Die Vorschau unten zeigt beim Tippen, wie die Startseite aussehen wird. Öffentlich wird erst, was Sie speichern, spätestens nach einer Minute.</p>
+<p>${texts.guideSaving}</p>
 <h2>Anmeldung</h2>
 <p>Ist die Anmeldung abgelaufen, erscheint wieder die Anmeldeseite. Dort die eigene E-Mail-Adresse eingeben und den Code aus der Mail eintragen.</p>
 </div>
 </details>`;
+}
 function formPage(state, nonce) {
-    const { notice, errors, message, status } = state;
+    const { notice, errors, message, status, texts } = state;
     const entries = notice.entries.map((e, n) => entryFields(e, n));
     if (notice.entries.length < LIMITS.entries) {
         entries.push(entryFields(null, notice.entries.length));
@@ -153,9 +169,9 @@ function formPage(state, nonce) {
 <main>
 <h1>Hinweis auf der Startseite</h1>
 <p class="status"><strong>Gerade:</strong> ${status}</p>
-${GUIDE}
+${guide(texts)}
 ${message ? html `<p class="message" role="status">${message}</p>` : ""}
-${errors.length > 0 ? html `<div class="errors" role="alert">Bitte prüfen Sie Ihre Angaben, es wurde noch nichts gespeichert:<ul>${errors.map((e) => html `<li>${e}</li>`)}</ul></div>` : ""}
+${errors.length > 0 ? html `<div class="errors" role="alert">${texts.errorsIntro}<ul>${errors.map((e) => html `<li>${e}</li>`)}</ul></div>` : ""}
 <form id="form" method="post" action="${BASE}/">
 <fieldset class="choice">
   <legend>Anzeige</legend>
@@ -164,7 +180,7 @@ ${errors.length > 0 ? html `<div class="errors" role="alert">Bitte prüfen Sie I
 </fieldset>
 <label for="text">Text</label>
 <textarea id="text" name="text" rows="4" maxlength="${LIMITS.text}">${notice.text}</textarea>
-<label for="until">Automatisch ausblenden am (freiwillig)<span class="help">Ab 0 Uhr an diesem Tag ist die Anzeige verschwunden. Leer lassen, wenn sie bleiben soll, bis Sie sie ausblenden.</span></label>
+<label for="until">Automatisch ausblenden am (freiwillig)<span class="help">${texts.untilHelp}</span></label>
 <input type="date" id="until" name="until" value="${notice.until ?? ""}">
 <h2>Einträge (freiwillig)</h2>
 <p class="help">Erscheinen unter dem Text, zum Beispiel Vertretungen mit Anschrift und Telefon. Leere Einträge fallen weg.</p>
@@ -176,7 +192,7 @@ ${entries}
 </div>
 </form>
 <h2>Vorschau</h2>
-<p class="help">So sieht die Startseite mit Ihren Angaben aus, auch wenn die Anzeige ausgeblendet ist. Nach dem Speichern ist die Änderung spätestens nach einer Minute online.</p>
+<p class="help">${texts.previewHelp}</p>
 <iframe name="preview" title="Vorschau der Startseite" src="about:blank"></iframe>
 </main>
 <script nonce="${nonce}">${raw(SCRIPT)}</script>
@@ -219,7 +235,8 @@ function formResponse(state, status = 200) {
 }
 const NO_STORAGE = "Der Speicher ist nicht eingerichtet (KV-Binding „STRATUS“ fehlt). Bitte an die Person wenden, die die Website betreut.";
 export function admin(options) {
-    const { render, initial, page = "/", timeZone = TIME_ZONE } = options;
+    const { render, initial, page = "/", timeZone = TIME_ZONE, address = "sie" } = options;
+    const texts = TEXTS[address];
     async function showForm(env, message) {
         let loaded;
         try {
@@ -237,12 +254,12 @@ export function admin(options) {
             ? ["Der gespeicherte Eintrag war nicht lesbar. Bitte neu ausfüllen und speichern."]
             : [];
         const notice = loaded.notice ?? (loaded.broken ? EMPTY : (initial ?? EMPTY));
-        return formResponse({ notice, errors, message, status });
+        return formResponse({ notice, errors, message, status, texts });
     }
     async function save(request, env) {
         const result = noticeFromForm(await request.formData());
         if (!result.ok) {
-            return formResponse({ notice: result.draft, errors: result.errors, status: "Nicht gespeichert, siehe unten." }, 422);
+            return formResponse({ notice: result.draft, errors: result.errors, status: "Nicht gespeichert, siehe unten.", texts }, 422);
         }
         if (!env.STRATUS)
             return simplePage(500, "Nicht gespeichert", NO_STORAGE);
