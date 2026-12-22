@@ -169,9 +169,9 @@ function gleicherUrsprung(anfrage) {
     return anfrage.headers.get("Sec-Fetch-Site") === "same-origin";
 }
 async function lesen(env) {
-    if (!env.HINWEIS)
-        throw new Error("KV-Binding HINWEIS fehlt");
-    const { value, metadata } = await env.HINWEIS.getWithMetadata(SCHLUESSEL);
+    if (!env.STRATUS)
+        throw new Error("KV-Binding STRATUS fehlt");
+    const { value, metadata } = await env.STRATUS.getWithMetadata(SCHLUESSEL);
     if (value === null)
         return { hinweis: null, kaputt: false };
     let hinweis = null;
@@ -187,7 +187,7 @@ function formularAntwort(zustand, status = 200) {
     const nonce = neueNonce();
     return new Response(formularSeite(zustand, nonce), { status, headers: sicherheitsKopf(nonce) });
 }
-const KEIN_SPEICHER = "Der Speicher ist nicht eingerichtet (KV-Binding „HINWEIS“ fehlt). Bitte an die Person wenden, die die Website betreut.";
+const KEIN_SPEICHER = "Der Speicher ist nicht eingerichtet (KV-Binding „STRATUS“ fehlt). Bitte an die Person wenden, die die Website betreut.";
 export function verwaltung(optionen) {
     const { render, vorlage, seite = "/", zeitzone = ZEITZONE } = optionen;
     async function zeigeFormular(env, meldung) {
@@ -196,7 +196,7 @@ export function verwaltung(optionen) {
             gelesen = await lesen(env);
         }
         catch (fehler) {
-            console.error("hinweis:", fehler);
+            console.error("stratus:", fehler);
             return einfacheSeite(500, "Hinweis auf der Startseite", KEIN_SPEICHER);
         }
         const jetzt = new Date();
@@ -219,10 +219,10 @@ export function verwaltung(optionen) {
                 status: "Nicht gespeichert, siehe unten.",
             }, 422);
         }
-        if (!env.HINWEIS)
+        if (!env.STRATUS)
             return einfacheSeite(500, "Nicht gespeichert", KEIN_SPEICHER);
         const metadaten = { gespeichert: new Date().toISOString() };
-        await env.HINWEIS.put(SCHLUESSEL, JSON.stringify(ergebnis.hinweis), { metadata: metadaten });
+        await env.STRATUS.put(SCHLUESSEL, JSON.stringify(ergebnis.hinweis), { metadata: metadaten });
         return new Response(null, {
             status: 303,
             headers: { Location: `${BASIS}/?gespeichert=1`, "Cache-Control": "no-store" },
@@ -269,7 +269,7 @@ export function verwaltung(optionen) {
                     return await speichern(request, env);
                 }
                 catch (fehler) {
-                    console.error("hinweis: Speichern fehlgeschlagen", fehler);
+                    console.error("stratus: Speichern fehlgeschlagen", fehler);
                     return einfacheSeite(500, "Nicht gespeichert", "Beim Speichern ging etwas schief. Bitte noch einmal versuchen.");
                 }
             }

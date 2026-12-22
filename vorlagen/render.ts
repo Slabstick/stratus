@@ -1,7 +1,7 @@
-// Macht aus dem gespeicherten Hinweis das HTML für den Platzhalter <div data-hinweis>.
+// Macht aus dem gespeicherten Hinweis das HTML für den Platzhalter <div data-stratus>.
 // Läuft in der Pages Function, nicht im Build der Seite. Die CSS-Klassen hier muss der Build
 // trotzdem sehen, sonst fehlen sie im CSS (bei Tailwind: Ordner wird gescannt oder @source).
-import { html, mitZeilenumbruch, telefonLink, type Hinweis } from "hinweis";
+import { html, mitZeilenumbruch, telefonLink, type Hinweis } from "stratus";
 
 export function render(hinweis: Hinweis) {
   return html`<aside class="hinweis" aria-label="Hinweis">

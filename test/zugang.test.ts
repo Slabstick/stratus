@@ -77,7 +77,7 @@ test("pruefeZugang: ohne Variablen oder ohne Token kein Zugang", async () => {
     grund: "Anmeldung nicht eingerichtet",
   });
   assert.deepEqual(
-    await pruefeZugang(anfrage, umgebung({ HINWEIS_ACCESS_TEAM: "muster", HINWEIS_ACCESS_AUD: AUD })),
+    await pruefeZugang(anfrage, umgebung({ STRATUS_ACCESS_TEAM: "muster", STRATUS_ACCESS_AUD: AUD })),
     { ok: false, grund: "Nicht angemeldet" },
   );
 });
@@ -88,12 +88,12 @@ test("pruefeZugang: mit gültigem Header-Token Zugang", async () => {
   const anfrage = new Request("https://www.example.com/verwaltung/", {
     headers: { "Cf-Access-Jwt-Assertion": token },
   });
-  const env = umgebung({ HINWEIS_ACCESS_TEAM: "kopf", HINWEIS_ACCESS_AUD: AUD });
+  const env = umgebung({ STRATUS_ACCESS_TEAM: "kopf", STRATUS_ACCESS_AUD: AUD });
   assert.equal((await pruefeZugang(anfrage, env)).ok, true);
 });
 
 test("pruefeZugang: lokale Ausnahme gilt nur für localhost", async () => {
-  const env = umgebung({ HINWEIS_LOKAL_OHNE_ANMELDUNG: "ja" });
+  const env = umgebung({ STRATUS_LOKAL_OHNE_ANMELDUNG: "ja" });
   for (const adresse of ["http://localhost:8788/verwaltung", "http://127.0.0.1:8788/verwaltung"]) {
     assert.equal((await pruefeZugang(new Request(adresse), env)).ok, true, adresse);
   }
@@ -104,6 +104,6 @@ test("pruefeZugang: lokale Ausnahme gilt nur für localhost", async () => {
   ]) {
     assert.equal((await pruefeZugang(new Request(adresse), env)).ok, false, adresse);
   }
-  const ohneVariable = umgebung({ HINWEIS_LOKAL_OHNE_ANMELDUNG: "nein" });
+  const ohneVariable = umgebung({ STRATUS_LOKAL_OHNE_ANMELDUNG: "nein" });
   assert.equal((await pruefeZugang(new Request("http://localhost/verwaltung"), ohneVariable)).ok, false);
 });

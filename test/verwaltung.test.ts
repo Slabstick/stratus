@@ -16,7 +16,7 @@ const handler = verwaltung({ render, vorlage });
 const LOKAL = "http://localhost:8788";
 
 function lokaleUmgebung(kv = new TestKv()) {
-  return umgebung({ HINWEIS: kv, HINWEIS_LOKAL_OHNE_ANMELDUNG: "ja" });
+  return umgebung({ STRATUS: kv, STRATUS_LOKAL_OHNE_ANMELDUNG: "ja" });
 }
 
 function post(pfad: string, felder: Record<string, string>, herkunft = LOKAL) {
@@ -29,10 +29,10 @@ function post(pfad: string, felder: Record<string, string>, herkunft = LOKAL) {
 
 test("ohne Token 403, auch unter pages.dev und mit eingerichteten Variablen", async () => {
   const env = umgebung({
-    HINWEIS: new TestKv(),
-    HINWEIS_ACCESS_TEAM: "muster",
-    HINWEIS_ACCESS_AUD: "aud",
-    HINWEIS_LOKAL_OHNE_ANMELDUNG: "ja",
+    STRATUS: new TestKv(),
+    STRATUS_ACCESS_TEAM: "muster",
+    STRATUS_ACCESS_AUD: "aud",
+    STRATUS_LOKAL_OHNE_ANMELDUNG: "ja",
   });
   for (const adresse of [
     "https://muster.pages.dev/verwaltung",
@@ -51,9 +51,9 @@ test("mit gültigem Access-Token gibt es das Formular", async () => {
   const team = await testTeam("verwaltung.cloudflareaccess.com");
   const token = await team.signieren(gueltigerInhalt(team, "aud-v"));
   const env = umgebung({
-    HINWEIS: new TestKv(),
-    HINWEIS_ACCESS_TEAM: "verwaltung",
-    HINWEIS_ACCESS_AUD: "aud-v",
+    STRATUS: new TestKv(),
+    STRATUS_ACCESS_TEAM: "verwaltung",
+    STRATUS_ACCESS_AUD: "aud-v",
   });
   const antwort = await handler({
     request: new Request("https://www.example.com/verwaltung/", {
@@ -141,17 +141,17 @@ test("Vorschau zeigt die Startseite mit dem Entwurf und erlaubt das Einbetten nu
     env: lokaleUmgebung(),
   });
   assert.equal(antwort.status, 200);
-  assert.match(await antwort.text(), /<div data-hinweis class="platz"><aside class="muster">Nur ein &lt;Entwurf&gt;<\/aside><\/div>/);
+  assert.match(await antwort.text(), /<div data-stratus class="platz"><aside class="muster">Nur ein &lt;Entwurf&gt;<\/aside><\/div>/);
   assert.match(antwort.headers.get("Content-Security-Policy") ?? "", /frame-ancestors 'self'/);
   assert.equal(antwort.headers.get("X-Frame-Options"), null);
   assert.equal(antwort.headers.get("Cache-Control"), "no-store");
 });
 
 test("ohne KV-Binding: verständliche Fehlerseite statt Absturz", async () => {
-  const env = umgebung({ HINWEIS_LOKAL_OHNE_ANMELDUNG: "ja" });
+  const env = umgebung({ STRATUS_LOKAL_OHNE_ANMELDUNG: "ja" });
   const lesen = await handler({ request: new Request(`${LOKAL}/verwaltung/`), env });
   assert.equal(lesen.status, 500);
-  assert.match(await lesen.text(), /KV-Binding „HINWEIS“ fehlt/);
+  assert.match(await lesen.text(), /KV-Binding „STRATUS“ fehlt/);
   const speichern = await handler({ request: post("/verwaltung/", { anzeigen: "nein", text: "" }), env });
   assert.equal(speichern.status, 500);
 });

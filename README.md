@@ -1,4 +1,4 @@
-# hinweis
+# stratus
 
 Eine Hinweis-Anzeige für statische Seiten auf Cloudflare Pages, die die Betreiber selbst
 pflegen: Urlaub, Vertretung, kurze Ankündigungen. Steht nichts an, schalten sie die Anzeige aus.
@@ -15,21 +15,24 @@ pflegen: Urlaub, Vertretung, kurze Ankündigungen. Steht nichts an, schalten sie
 1. Paket installieren und Dateien anlegen:
 
    ```sh
-   npm i github:Slabstick/hinweis#v1.0.0
-   npx hinweis einbauen
+   npm i github:Slabstick/stratus#v1.0.0
+   npx stratus einbauen
    ```
 
+   `npx stratus` erst nach der Installation aufrufen: Auf npm gehört der Name einem anderen
+   Paket, das npx sonst herunterladen würde.
+
    Der Befehl legt nur an, was fehlt, und überschreibt nichts:
-   `functions/index.ts`, `functions/verwaltung/[[pfad]].ts`, `src/hinweis/render.ts` und
+   `functions/index.ts`, `functions/verwaltung/[[pfad]].ts`, `src/stratus/render.ts` und
    `public/_routes.json`. Eine vorhandene `_routes.json` ergänzt er um `/`, `/verwaltung` und
    `/verwaltung/*`. Gibt es noch keine, übernimmt er die Routen bestehender Functions
    (etwa `/api/*`), damit sie weiter laufen.
 
 2. Den Platzhalter an die Stelle der Anzeige setzen und die Render-Funktion
-   (`src/hinweis/render.ts`) an das Aussehen der Seite anpassen:
+   (`src/stratus/render.ts`) an das Aussehen der Seite anpassen:
 
    ```html
-   <div data-hinweis></div>
+   <div data-stratus></div>
    ```
 
    Der Platzhalter bleibt im statischen HTML leer. Mit Tailwind blendet ihn `empty:hidden`
@@ -37,8 +40,8 @@ pflegen: Urlaub, Vertretung, kurze Ankündigungen. Steht nichts an, schalten sie
    Ihre CSS-Klassen müssen trotzdem im CSS landen: Die Datei muss in einem Ordner liegen, den
    Tailwind scannt, oder per `@source` eingetragen sein. Sonst ist die Anzeige ungestylt.
 
-3. KV-Namespace `hinweis-<seite>` anlegen (Dashboard: Storage & Databases → KV) und im
-   Pages-Projekt unter Settings → Bindings als KV-Binding `HINWEIS` eintragen, für
+3. KV-Namespace `stratus-<seite>` anlegen (Dashboard: Storage & Databases → KV) und im
+   Pages-Projekt unter Settings → Bindings als KV-Binding `STRATUS` eintragen, für
    Produktion und Vorschau.
 
 4. Zero Trust einrichten und eine Access-Anwendung (Self-hosted) für
@@ -47,15 +50,15 @@ pflegen: Urlaub, Vertretung, kurze Ankündigungen. Steht nichts an, schalten sie
 
    | Variable              | Inhalt                                                         |
    | --------------------- | -------------------------------------------------------------- |
-   | `HINWEIS_ACCESS_TEAM` | Team-Domain, z. B. `muster.cloudflareaccess.com`               |
-   | `HINWEIS_ACCESS_AUD`  | „Application Audience (AUD) Tag“ der Access-Anwendung          |
+   | `STRATUS_ACCESS_TEAM` | Team-Domain, z. B. `muster.cloudflareaccess.com`               |
+   | `STRATUS_ACCESS_AUD`  | „Application Audience (AUD) Tag“ der Access-Anwendung          |
 
 5. Unter `https://<domain>/verwaltung/` anmelden und den ersten Eintrag speichern.
 
 ## Was die Functions tun
 
 **Startseite (`startseite`).** Holt die fertige Seite über `env.ASSETS`, liest den Eintrag
-aus KV und setzt das HTML der Render-Funktion mit `HTMLRewriter` in `[data-hinweis]`. Das
+aus KV und setzt das HTML der Render-Funktion mit `HTMLRewriter` in `[data-stratus]`. Das
 Datum „ausblenden am“ prüft sie bei jedem Aufruf, ein Neubau ist dafür nicht nötig. Fehlt das
 Binding, ist KV leer oder nicht erreichbar, passt der Eintrag nicht zum Datenmodell oder wirft
 die Render-Funktion, kommt die Seite mit leerem Platzhalter. Browser dürfen die Seite
@@ -92,7 +95,7 @@ Speicherns in den Metadaten.
 ## Render-Funktion
 
 ```ts
-import { html, mitZeilenumbruch, telefonLink, type Hinweis } from "hinweis";
+import { html, mitZeilenumbruch, telefonLink, type Hinweis } from "stratus";
 
 export function render(hinweis: Hinweis) {
   return html`<aside class="rounded-xl bg-white p-6">
@@ -123,10 +126,10 @@ beim Umzug. `seite` ist die Seite mit dem Platzhalter, die die Vorschau zeigt.
 
 ```sh
 npm run build
-npx wrangler pages dev dist --kv HINWEIS --binding HINWEIS_LOKAL_OHNE_ANMELDUNG=ja
+npx wrangler pages dev dist --kv STRATUS --binding STRATUS_LOKAL_OHNE_ANMELDUNG=ja
 ```
 
-`HINWEIS_LOKAL_OHNE_ANMELDUNG=ja` öffnet die Verwaltung ohne Anmeldung, aber nur für Anfragen
+`STRATUS_LOKAL_OHNE_ANMELDUNG=ja` öffnet die Verwaltung ohne Anmeldung, aber nur für Anfragen
 an `localhost`, `127.0.0.1` oder `[::1]`. Im Pages-Projekt nie setzen.
 
 ## Datenschutz
@@ -140,7 +143,7 @@ aufgezählt sind, und die Anmeldung (Access) und Speicherung (KV) ergänzen.
 ## Update
 
 ```sh
-npm i github:Slabstick/hinweis#v1.1.0
+npm i github:Slabstick/stratus#v1.1.0
 ```
 
 Die angelegten Dateien sind dünne Aufrufe ins Paket und ändern sich bei einem Update nicht.

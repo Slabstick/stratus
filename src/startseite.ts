@@ -1,5 +1,5 @@
 // Function für die Seite mit dem Platzhalter (meist „/“): holt die fertige Seite über
-// env.ASSETS, liest den Hinweis aus KV und setzt das HTML in <div data-hinweis>. Fehlt das
+// env.ASSETS, liest den Hinweis aus KV und setzt das HTML in <div data-stratus>. Fehlt das
 // Binding, ist KV leer oder geht etwas schief, kommt die Seite unverändert: Sie darf nie an der
 // Anzeige scheitern.
 
@@ -7,11 +7,11 @@ import { istSichtbar, leseHinweis, ZEITZONE, type Hinweis } from "./modell.ts";
 import {
   SCHLUESSEL,
   type Handler,
-  type HinweisEnv,
+  type StratusEnv,
   type Render,
 } from "./umgebung.ts";
 
-export const PLATZHALTER = "[data-hinweis]";
+export const PLATZHALTER = "[data-stratus]";
 
 export interface StartseiteOptionen {
   render: Render;
@@ -49,31 +49,31 @@ export function sicherRendern(render: Render, hinweis: Hinweis): string {
   try {
     return String(render(hinweis));
   } catch (fehler) {
-    console.error("hinweis: Render-Funktion fehlgeschlagen", fehler);
+    console.error("stratus: Render-Funktion fehlgeschlagen", fehler);
     return "";
   }
 }
 
 /** HTML für den Platzhalter, oder "" wenn nichts anzuzeigen ist oder etwas fehlt. */
 export async function inhaltFuerStartseite(
-  env: HinweisEnv,
+  env: StratusEnv,
   render: Render,
   jetzt: Date = new Date(),
   zeitzone = ZEITZONE,
 ): Promise<string> {
   try {
-    if (!env.HINWEIS) return "";
-    const gespeichert = await env.HINWEIS.get(SCHLUESSEL);
+    if (!env.STRATUS) return "";
+    const gespeichert = await env.STRATUS.get(SCHLUESSEL);
     if (gespeichert === null) return "";
     const hinweis = leseHinweis(JSON.parse(gespeichert));
     if (!hinweis) {
-      console.error("hinweis: gespeicherter Eintrag passt nicht zum Datenmodell");
+      console.error("stratus: gespeicherter Eintrag passt nicht zum Datenmodell");
       return "";
     }
     if (!istSichtbar(hinweis, jetzt, zeitzone)) return "";
     return sicherRendern(render, hinweis);
   } catch (fehler) {
-    console.error("hinweis: KV nicht lesbar", fehler);
+    console.error("stratus: KV nicht lesbar", fehler);
     return "";
   }
 }

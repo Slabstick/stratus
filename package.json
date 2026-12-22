@@ -1,5 +1,5 @@
 {
-  "name": "hinweis",
+  "name": "stratus",
   "version": "1.0.0",
   "description": "Eine selbst gepflegte Hinweis-Anzeige für statische Seiten auf Cloudflare Pages: Pages Functions, KV und Cloudflare Access.",
   "license": "MIT",
@@ -18,7 +18,7 @@
     }
   },
   "bin": {
-    "hinweis": "bin/hinweis.js"
+    "stratus": "bin/stratus.js"
   },
   "files": [
     "dist",

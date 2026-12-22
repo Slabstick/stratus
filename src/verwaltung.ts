@@ -18,7 +18,7 @@ import { einsetzen, ohneBedingungen, sicherRendern } from "./startseite.ts";
 import {
   SCHLUESSEL,
   type Handler,
-  type HinweisEnv,
+  type StratusEnv,
   type Metadaten,
   type Render,
 } from "./umgebung.ts";
@@ -212,10 +212,10 @@ function gleicherUrsprung(anfrage: Request): boolean {
 }
 
 async function lesen(
-  env: HinweisEnv,
+  env: StratusEnv,
 ): Promise<{ hinweis: Hinweis | null; gespeichert?: string; kaputt: boolean }> {
-  if (!env.HINWEIS) throw new Error("KV-Binding HINWEIS fehlt");
-  const { value, metadata } = await env.HINWEIS.getWithMetadata<Metadaten>(SCHLUESSEL);
+  if (!env.STRATUS) throw new Error("KV-Binding STRATUS fehlt");
+  const { value, metadata } = await env.STRATUS.getWithMetadata<Metadaten>(SCHLUESSEL);
   if (value === null) return { hinweis: null, kaputt: false };
   let hinweis: Hinweis | null = null;
   try {
@@ -232,17 +232,17 @@ function formularAntwort(zustand: Formularzustand, status = 200): Response {
 }
 
 const KEIN_SPEICHER =
-  "Der Speicher ist nicht eingerichtet (KV-Binding „HINWEIS“ fehlt). Bitte an die Person wenden, die die Website betreut.";
+  "Der Speicher ist nicht eingerichtet (KV-Binding „STRATUS“ fehlt). Bitte an die Person wenden, die die Website betreut.";
 
 export function verwaltung(optionen: VerwaltungOptionen): Handler {
   const { render, vorlage, seite = "/", zeitzone = ZEITZONE } = optionen;
 
-  async function zeigeFormular(env: HinweisEnv, meldung?: string): Promise<Response> {
+  async function zeigeFormular(env: StratusEnv, meldung?: string): Promise<Response> {
     let gelesen;
     try {
       gelesen = await lesen(env);
     } catch (fehler) {
-      console.error("hinweis:", fehler);
+      console.error("stratus:", fehler);
       return einfacheSeite(500, "Hinweis auf der Startseite", KEIN_SPEICHER);
     }
     const jetzt = new Date();
@@ -257,7 +257,7 @@ export function verwaltung(optionen: VerwaltungOptionen): Handler {
     return formularAntwort({ hinweis, fehler, meldung, status });
   }
 
-  async function speichern(request: Request, env: HinweisEnv): Promise<Response> {
+  async function speichern(request: Request, env: StratusEnv): Promise<Response> {
     const ergebnis = hinweisAusFormular(await request.formData());
     if (!ergebnis.ok) {
       return formularAntwort(
@@ -269,16 +269,16 @@ export function verwaltung(optionen: VerwaltungOptionen): Handler {
         422,
       );
     }
-    if (!env.HINWEIS) return einfacheSeite(500, "Nicht gespeichert", KEIN_SPEICHER);
+    if (!env.STRATUS) return einfacheSeite(500, "Nicht gespeichert", KEIN_SPEICHER);
     const metadaten: Metadaten = { gespeichert: new Date().toISOString() };
-    await env.HINWEIS.put(SCHLUESSEL, JSON.stringify(ergebnis.hinweis), { metadata: metadaten });
+    await env.STRATUS.put(SCHLUESSEL, JSON.stringify(ergebnis.hinweis), { metadata: metadaten });
     return new Response(null, {
       status: 303,
       headers: { Location: `${BASIS}/?gespeichert=1`, "Cache-Control": "no-store" },
     });
   }
 
-  async function vorschau(request: Request, env: HinweisEnv): Promise<Response> {
+  async function vorschau(request: Request, env: StratusEnv): Promise<Response> {
     const ergebnis = hinweisAusFormular(await request.formData());
     const entwurf = ergebnis.ok ? ergebnis.hinweis : ergebnis.entwurf;
     const inhalt = hatInhalt(entwurf) ? sicherRendern(render, entwurf) : "";
@@ -327,7 +327,7 @@ export function verwaltung(optionen: VerwaltungOptionen): Handler {
         try {
           return await speichern(request, env);
         } catch (fehler) {
-          console.error("hinweis: Speichern fehlgeschlagen", fehler);
+          console.error("stratus: Speichern fehlgeschlagen", fehler);
           return einfacheSeite(500, "Nicht gespeichert", "Beim Speichern ging etwas schief. Bitte noch einmal versuchen.");
         }
       }

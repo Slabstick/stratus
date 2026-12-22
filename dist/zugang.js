@@ -100,11 +100,11 @@ export async function pruefeToken(token, team, audience, jetzt = new Date()) {
  */
 export async function pruefeZugang(anfrage, env) {
     const host = new URL(anfrage.url).hostname;
-    if (env.HINWEIS_LOKAL_OHNE_ANMELDUNG === "ja" && LOKALE_HOSTS.has(host)) {
+    if (env.STRATUS_LOKAL_OHNE_ANMELDUNG === "ja" && LOKALE_HOSTS.has(host)) {
         return { ok: true };
     }
-    const team = env.HINWEIS_ACCESS_TEAM?.trim();
-    const audience = env.HINWEIS_ACCESS_AUD?.trim();
+    const team = env.STRATUS_ACCESS_TEAM?.trim();
+    const audience = env.STRATUS_ACCESS_AUD?.trim();
     if (!team || !audience)
         return { ok: false, grund: "Anmeldung nicht eingerichtet" };
     const token = anfrage.headers.get("Cf-Access-Jwt-Assertion");

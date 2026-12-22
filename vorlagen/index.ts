@@ -1,5 +1,5 @@
-// Startseite: setzt die Anzeige aus dem Paket „hinweis“ in den Platzhalter <div data-hinweis>.
-import { startseite } from "hinweis/functions";
+// Startseite: setzt die Anzeige aus dem Paket „stratus“ in den Platzhalter <div data-stratus>.
+import { startseite } from "stratus/functions";
 import { render } from "{{RENDER}}";
 
 export const onRequest = startseite({ render });

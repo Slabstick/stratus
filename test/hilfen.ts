@@ -1,6 +1,6 @@
 // Nachbauten der Cloudflare-Laufzeit für die Tests: KV, ASSETS, HTMLRewriter, Access.
 
-import type { HinweisEnv, KvSpeicher } from "../src/umgebung.ts";
+import type { StratusEnv, KvSpeicher } from "../src/umgebung.ts";
 
 export class TestKv implements KvSpeicher {
   daten = new Map<string, { wert: string; metadata: unknown }>();
@@ -20,7 +20,7 @@ export class TestKv implements KvSpeicher {
   }
 }
 
-export const SEITE = `<!doctype html><html><body><header>Praxis Muster</header><div data-hinweis class="platz"></div><main>Inhalt</main></body></html>`;
+export const SEITE = `<!doctype html><html><body><header>Praxis Muster</header><div data-stratus class="platz"></div><main>Inhalt</main></body></html>`;
 
 export class TestAssets {
   anfragen: Request[] = [];
@@ -40,18 +40,18 @@ export class TestAssets {
   }
 }
 
-/** Genug HTMLRewriter für einen Selektor auf ein leeres div mit data-hinweis. */
+/** Genug HTMLRewriter für einen Selektor auf ein leeres div mit data-stratus. */
 class TestRewriter {
   handler: { element(e: { setInnerContent(inhalt: string, o: { html: boolean }): void }): void } | undefined;
   on(selektor: string, handler: NonNullable<TestRewriter["handler"]>) {
-    if (selektor !== "[data-hinweis]") throw new Error(`Selektor ${selektor} nicht nachgebaut`);
+    if (selektor !== "[data-stratus]") throw new Error(`Selektor ${selektor} nicht nachgebaut`);
     this.handler = handler;
     return this;
   }
   transform(antwort: Response): Response {
     const handler = this.handler;
     const body = antwort.text().then((text) =>
-      text.replace(/(<div\b[^>]*\bdata-hinweis\b[^>]*>)([\s\S]*?)(<\/div>)/, (_, auf, alt, zu) => {
+      text.replace(/(<div\b[^>]*\bdata-stratus\b[^>]*>)([\s\S]*?)(<\/div>)/, (_, auf, alt, zu) => {
         let inhalt = alt as string;
         handler?.element({ setInnerContent: (neu) => (inhalt = neu) });
         return `${auf}${inhalt}${zu}`;
@@ -69,8 +69,8 @@ class TestRewriter {
 
 (globalThis as unknown as { HTMLRewriter: unknown }).HTMLRewriter = TestRewriter;
 
-export function umgebung(teile: Partial<HinweisEnv> = {}): HinweisEnv & { ASSETS: TestAssets } {
-  return { ASSETS: new TestAssets(), ...teile } as HinweisEnv & { ASSETS: TestAssets };
+export function umgebung(teile: Partial<StratusEnv> = {}): StratusEnv & { ASSETS: TestAssets } {
+  return { ASSETS: new TestAssets(), ...teile } as StratusEnv & { ASSETS: TestAssets };
 }
 
 function base64url(bytes: Uint8Array | string): string {

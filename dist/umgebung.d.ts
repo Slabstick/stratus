@@ -14,21 +14,21 @@ export interface KvSpeicher {
 export interface Assets {
     fetch(anfrage: Request | URL | string): Promise<Response>;
 }
-export interface HinweisEnv {
+export interface StratusEnv {
     /** Von Pages gestellt: die statischen Dateien der Seite. */
     ASSETS: Assets;
     /** KV-Binding der Seite. Fehlt es, bleibt die Anzeige leer. */
-    HINWEIS?: KvSpeicher;
+    STRATUS?: KvSpeicher;
     /** Team-Domain von Cloudflare Access, z. B. „muster.cloudflareaccess.com“. */
-    HINWEIS_ACCESS_TEAM?: string;
+    STRATUS_ACCESS_TEAM?: string;
     /** Audience (AUD) der Access-Anwendung für /verwaltung. */
-    HINWEIS_ACCESS_AUD?: string;
+    STRATUS_ACCESS_AUD?: string;
     /** „ja“: /verwaltung ohne Anmeldung, aber nur unter localhost (wrangler pages dev). */
-    HINWEIS_LOKAL_OHNE_ANMELDUNG?: string;
+    STRATUS_LOKAL_OHNE_ANMELDUNG?: string;
 }
 export interface Kontext {
     request: Request;
-    env: HinweisEnv;
+    env: StratusEnv;
 }
 export type Handler = (kontext: Kontext) => Promise<Response>;
 /** Macht aus dem Hinweis das HTML für den Platzhalter. Liefert die Seite. */

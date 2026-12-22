@@ -1,4 +1,4 @@
-import type { HinweisEnv } from "./umgebung.js";
+import type { StratusEnv } from "./umgebung.js";
 export type Zugang = {
     ok: true;
     email?: string;
@@ -14,4 +14,4 @@ export declare function pruefeToken(token: string, team: string, audience: strin
  * Zugang zur Verwaltung. Ohne eingerichtete Variablen oder ohne gültiges Token: kein Zugang.
  * Einzige Ausnahme ist die lokale Entwicklung, und nur, wenn die Anfrage an localhost geht.
  */
-export declare function pruefeZugang(anfrage: Request, env: HinweisEnv): Promise<Zugang>;
+export declare function pruefeZugang(anfrage: Request, env: StratusEnv): Promise<Zugang>;

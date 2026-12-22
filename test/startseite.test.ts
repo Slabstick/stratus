@@ -22,9 +22,9 @@ async function aufruf(env: ReturnType<typeof umgebung>, init?: RequestInit) {
 const sichtbar: Hinweis = { anzeigen: true, text: "Urlaub <bis> Freitag", eintraege: [] };
 
 test("setzt den Hinweis in den Platzhalter, maskiert, ohne ETag, mit kurzem Cache", async () => {
-  const { antwort, text } = await aufruf(umgebung({ HINWEIS: kvMit(sichtbar) }));
+  const { antwort, text } = await aufruf(umgebung({ STRATUS: kvMit(sichtbar) }));
   assert.equal(antwort.status, 200);
-  assert.match(text, /<div data-hinweis class="platz"><aside>Urlaub &lt;bis&gt; Freitag<\/aside><\/div>/);
+  assert.match(text, /<div data-stratus class="platz"><aside>Urlaub &lt;bis&gt; Freitag<\/aside><\/div>/);
   assert.equal(antwort.headers.get("ETag"), null);
   assert.equal(antwort.headers.get("Cache-Control"), "public, max-age=60");
   // Header aus _headers bleiben erhalten
@@ -32,12 +32,12 @@ test("setzt den Hinweis in den Platzhalter, maskiert, ohne ETag, mit kurzem Cach
 });
 
 test("ausgeschaltet: Platzhalter bleibt leer", async () => {
-  const { text } = await aufruf(umgebung({ HINWEIS: kvMit({ ...sichtbar, anzeigen: false }) }));
+  const { text } = await aufruf(umgebung({ STRATUS: kvMit({ ...sichtbar, anzeigen: false }) }));
   assert.equal(text, SEITE);
 });
 
 test("abgelaufen: Platzhalter bleibt leer", async () => {
-  const { text } = await aufruf(umgebung({ HINWEIS: kvMit({ ...sichtbar, bis: "2001-01-01" }) }));
+  const { text } = await aufruf(umgebung({ STRATUS: kvMit({ ...sichtbar, bis: "2001-01-01" }) }));
   assert.equal(text, SEITE);
 });
 
@@ -45,11 +45,11 @@ test("KV leer, Binding fehlt, KV kaputt, Unsinn gespeichert: Seite kommt unverä
   const kaputt = new TestKv();
   kaputt.kaputt = true;
   for (const env of [
-    umgebung({ HINWEIS: new TestKv() }),
+    umgebung({ STRATUS: new TestKv() }),
     umgebung(),
-    umgebung({ HINWEIS: kaputt }),
-    umgebung({ HINWEIS: kvMit("{kein json") }),
-    umgebung({ HINWEIS: kvMit({ anzeigen: "ja" }) }),
+    umgebung({ STRATUS: kaputt }),
+    umgebung({ STRATUS: kvMit("{kein json") }),
+    umgebung({ STRATUS: kvMit({ anzeigen: "ja" }) }),
   ]) {
     const { antwort, text } = await aufruf(env);
     assert.equal(antwort.status, 200);
@@ -63,13 +63,13 @@ test("Fehler in der Render-Funktion: Seite kommt unverändert", async () => {
       throw new Error("kaputt");
     },
   });
-  const env = umgebung({ HINWEIS: kvMit(sichtbar) });
+  const env = umgebung({ STRATUS: kvMit(sichtbar) });
   const antwort = await fehlerhaft({ request: new Request("https://www.example.com/"), env });
   assert.equal(await antwort.text(), SEITE);
 });
 
 test("If-None-Match geht nicht an ASSETS weiter, sonst bliebe ein alter Hinweis im Browser", async () => {
-  const env = umgebung({ HINWEIS: kvMit(sichtbar) });
+  const env = umgebung({ STRATUS: kvMit(sichtbar) });
   const { antwort, text } = await aufruf(env, { headers: { "If-None-Match": '"v1"' } });
   assert.equal(antwort.status, 200);
   assert.match(text, /<aside>/);
@@ -79,7 +79,7 @@ test("If-None-Match geht nicht an ASSETS weiter, sonst bliebe ein alter Hinweis 
 test("HEAD und POST gehen ohne KV-Zugriff durch", async () => {
   const kv = kvMit(sichtbar);
   kv.kaputt = true;
-  const env = umgebung({ HINWEIS: kv });
+  const env = umgebung({ STRATUS: kv });
   const kopf = await handler({ request: new Request("https://www.example.com/", { method: "HEAD" }), env });
   assert.equal(kopf.status, 200);
   const post = await handler({ request: new Request("https://www.example.com/", { method: "POST" }), env });

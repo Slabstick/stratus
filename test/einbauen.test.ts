@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { bisherigeRouten, einbauen } from "../bin/einbauen.js";
 
 function projekt(dateien: Record<string, string>): string {
-  const ordner = mkdtempSync(join(tmpdir(), "hinweis-einbauen-"));
+  const ordner = mkdtempSync(join(tmpdir(), "stratus-einbauen-"));
   for (const [pfad, inhalt] of Object.entries(dateien)) {
     mkdirSync(join(ordner, pfad, ".."), { recursive: true });
     writeFileSync(join(ordner, pfad), inhalt);
@@ -38,9 +38,9 @@ test("legt alles an und übernimmt bisherige Functions in _routes.json", () => {
   });
   try {
     still(() => einbauen(["--ordner", ordner]));
-    assert.match(lies(ordner, "functions/index.ts"), /from "\.\.\/src\/hinweis\/render";/);
-    assert.match(lies(ordner, "functions/verwaltung/[[pfad]].ts"), /from "\.\.\/\.\.\/src\/hinweis\/render";/);
-    assert.match(lies(ordner, "src/hinweis/render.ts"), /export function render/);
+    assert.match(lies(ordner, "functions/index.ts"), /from "\.\.\/src\/stratus\/render";/);
+    assert.match(lies(ordner, "functions/verwaltung/[[pfad]].ts"), /from "\.\.\/\.\.\/src\/stratus\/render";/);
+    assert.match(lies(ordner, "src/stratus/render.ts"), /export function render/);
     assert.deepEqual(JSON.parse(lies(ordner, "public/_routes.json")), {
       version: 1,
       include: ["/", "/verwaltung", "/verwaltung/*", "/api/*"],
@@ -56,13 +56,13 @@ test("überschreibt nichts und ergänzt eine vorhandene _routes.json nur", () =>
   const routen = { version: 1, include: ["/api/*"], exclude: ["/api/offen"], description: "eigene" };
   const ordner = projekt({
     "functions/index.ts": "// eigene Startseite",
-    "src/hinweis/render.ts": "// eigene Render-Funktion",
+    "src/stratus/render.ts": "// eigene Render-Funktion",
     "public/_routes.json": JSON.stringify(routen),
   });
   try {
     still(() => einbauen(["--ordner", ordner]));
     assert.equal(lies(ordner, "functions/index.ts"), "// eigene Startseite");
-    assert.equal(lies(ordner, "src/hinweis/render.ts"), "// eigene Render-Funktion");
+    assert.equal(lies(ordner, "src/stratus/render.ts"), "// eigene Render-Funktion");
     assert.ok(existsSync(join(ordner, "functions/verwaltung/[[pfad]].ts")));
     assert.deepEqual(JSON.parse(lies(ordner, "public/_routes.json")), {
       ...routen,

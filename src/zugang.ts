@@ -3,7 +3,7 @@
 // Vorschau-Adressen wäre /verwaltung sonst offen. Darum prüft die Function selbst: Signatur
 // gegen die Schlüssel des Teams, Aussteller, Audience und Gültigkeit.
 
-import type { HinweisEnv } from "./umgebung.ts";
+import type { StratusEnv } from "./umgebung.ts";
 
 export type Zugang = { ok: true; email?: string } | { ok: false; grund: string };
 
@@ -132,13 +132,13 @@ export async function pruefeToken(
  * Zugang zur Verwaltung. Ohne eingerichtete Variablen oder ohne gültiges Token: kein Zugang.
  * Einzige Ausnahme ist die lokale Entwicklung, und nur, wenn die Anfrage an localhost geht.
  */
-export async function pruefeZugang(anfrage: Request, env: HinweisEnv): Promise<Zugang> {
+export async function pruefeZugang(anfrage: Request, env: StratusEnv): Promise<Zugang> {
   const host = new URL(anfrage.url).hostname;
-  if (env.HINWEIS_LOKAL_OHNE_ANMELDUNG === "ja" && LOKALE_HOSTS.has(host)) {
+  if (env.STRATUS_LOKAL_OHNE_ANMELDUNG === "ja" && LOKALE_HOSTS.has(host)) {
     return { ok: true };
   }
-  const team = env.HINWEIS_ACCESS_TEAM?.trim();
-  const audience = env.HINWEIS_ACCESS_AUD?.trim();
+  const team = env.STRATUS_ACCESS_TEAM?.trim();
+  const audience = env.STRATUS_ACCESS_AUD?.trim();
   if (!team || !audience) return { ok: false, grund: "Anmeldung nicht eingerichtet" };
   const token = anfrage.headers.get("Cf-Access-Jwt-Assertion");
   if (!token) return { ok: false, grund: "Nicht angemeldet" };

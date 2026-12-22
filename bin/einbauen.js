@@ -1,4 +1,4 @@
-// npx hinweis einbauen: legt die Dateien an, die eine Seite für das Paket braucht. Vorhandene
+// npx stratus einbauen: legt die Dateien an, die eine Seite für das Paket braucht. Vorhandene
 // Dateien bleiben unangetastet. Einzige Ausnahme ist _routes.json: Dort ergänzt der Befehl die
 // fehlenden Einträge und lässt alle anderen stehen.
 
@@ -8,17 +8,17 @@ import { fileURLToPath } from "node:url";
 
 const VORLAGEN = join(dirname(fileURLToPath(import.meta.url)), "..", "vorlagen");
 const ROUTEN = ["/", "/verwaltung", "/verwaltung/*"];
-export const HILFE = `Aufruf: npx hinweis einbauen [Optionen]
+export const HILFE = `Aufruf: npx stratus einbauen [Optionen]
 
 Legt an, was noch fehlt (vorhandene Dateien bleiben, wie sie sind):
   functions/index.ts                 Function für die Startseite
   functions/verwaltung/[[pfad]].ts   Function für /verwaltung
-  src/hinweis/render.ts              Vorlage der Render-Funktion
+  src/stratus/render.ts              Vorlage der Render-Funktion
   public/_routes.json                Function nur für /, /verwaltung und bisherige Functions;
                                      eine vorhandene Datei wird ergänzt, nicht ersetzt
 
 Optionen:
-  --render <pfad>   Ort der Render-Funktion (Standard: src/hinweis/render.ts)
+  --render <pfad>   Ort der Render-Funktion (Standard: src/stratus/render.ts)
   --routes <pfad>   Ort der _routes.json (Standard: public/_routes.json, sofern es public/ gibt)
   --ordner <pfad>   Projektordner (Standard: aktueller Ordner)`;
 
@@ -96,7 +96,7 @@ export function routenErgaenzen(vorhanden, bisherige) {
 export function einbauen(argumente) {
   const werte = optionen(argumente);
   const ordner = resolve(werte.ordner ?? ".");
-  const render = resolve(ordner, werte.render ?? "src/hinweis/render.ts");
+  const render = resolve(ordner, werte.render ?? "src/stratus/render.ts");
   const functions = join(ordner, "functions");
   const startseite = join(functions, "index.ts");
   const verwaltung = join(functions, "verwaltung", "[[pfad]].ts");
@@ -110,7 +110,7 @@ export function einbauen(argumente) {
       (existsSync(join(ordner, "public")) ? moeglich[0] : moeglich[2]);
   }
 
-  console.log("hinweis einbauen:");
+  console.log("stratus einbauen:");
   // Erst die Routen der bisherigen Functions merken, bevor eigene dazukommen.
   const bisherige = bisherigeRouten(functions);
   anlegen(startseite, vorlage("index.ts", render, startseite), ordner);
@@ -137,8 +137,8 @@ export function einbauen(argumente) {
   }
   console.log(`
 Weiter:
-  1. Platzhalter <div data-hinweis></div> an die Stelle der Anzeige setzen.
+  1. Platzhalter <div data-stratus></div> an die Stelle der Anzeige setzen.
   2. ${posix(relative(ordner, render))} an das Aussehen der Seite anpassen.
-  3. KV-Binding HINWEIS, Access-Anwendung und die Variablen HINWEIS_ACCESS_TEAM und
-     HINWEIS_ACCESS_AUD einrichten (README des Pakets).`);
+  3. KV-Binding STRATUS, Access-Anwendung und die Variablen STRATUS_ACCESS_TEAM und
+     STRATUS_ACCESS_AUD einrichten (README des Pakets).`);
 }

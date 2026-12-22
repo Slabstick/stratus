@@ -1,6 +1,6 @@
 import { type Hinweis } from "./modell.js";
-import { type Handler, type HinweisEnv, type Render } from "./umgebung.js";
-export declare const PLATZHALTER = "[data-hinweis]";
+import { type Handler, type StratusEnv, type Render } from "./umgebung.js";
+export declare const PLATZHALTER = "[data-stratus]";
 export interface StartseiteOptionen {
     render: Render;
     /** Für „Anzeigen bis“. Standard: Europe/Berlin. */
@@ -13,7 +13,7 @@ export declare function ohneBedingungen(anfrage: Request, url?: URL | string): R
 /** Rendert einen Hinweis, oder "" bei jedem Fehler. */
 export declare function sicherRendern(render: Render, hinweis: Hinweis): string;
 /** HTML für den Platzhalter, oder "" wenn nichts anzuzeigen ist oder etwas fehlt. */
-export declare function inhaltFuerStartseite(env: HinweisEnv, render: Render, jetzt?: Date, zeitzone?: string): Promise<string>;
+export declare function inhaltFuerStartseite(env: StratusEnv, render: Render, jetzt?: Date, zeitzone?: string): Promise<string>;
 /**
  * Setzt `inhalt` in den Platzhalter einer HTML-Antwort. Andere Antworten (404, Weiterleitung,
  * kein HTML) gehen unverändert durch.
