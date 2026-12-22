@@ -1,0 +1,38 @@
+{
+  "name": "hinweis",
+  "version": "1.0.0",
+  "description": "Eine selbst gepflegte Hinweis-Anzeige für statische Seiten auf Cloudflare Pages: Pages Functions, KV und Cloudflare Access.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./functions": {
+      "types": "./dist/functions.d.ts",
+      "default": "./dist/functions.js"
+    }
+  },
+  "bin": {
+    "hinweis": "bin/hinweis.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "vorlagen"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node skripte/typen-endungen.mjs",
+    "typen": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "pruefen": "npm run typen && npm test && npm run build && git diff --exit-code -- dist"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^6.0.3"
+  }
+}
