@@ -84,6 +84,13 @@ button { font: inherit; font-weight: 600; padding: .65rem 1.25rem; border-radius
 .save { background: var(--accent); color: #fff; }
 .preview-button { background: #fff; color: var(--accent); }
 .privacy { font-size: .95rem; color: #555b66; }
+.guide { margin: 0 0 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: .5rem; }
+.guide summary { cursor: pointer; padding: .6rem 1rem; font-weight: 600; color: var(--accent); }
+.guide[open] summary { border-bottom: 1px solid var(--border); }
+.guide div { padding: .25rem 1rem .75rem; }
+.guide h2 { font-size: 1rem; margin: .9rem 0 .2rem; }
+.guide p, .guide ul { margin: 0 0 .5rem; }
+.guide ul { padding-left: 1.25rem; }
 iframe { display: block; width: 100%; height: 40rem; border: 1px solid var(--border); border-radius: .5rem; background: #fff; }
 `;
 const SCRIPT = `
@@ -107,6 +114,26 @@ function entryFields(entry, n) {
   ${entry ? html `<label class="delete"><input type="checkbox" name="${id("delete")}" value="yes"> Diesen Eintrag löschen</label>` : ""}
 </fieldset>`;
 }
+/** Short help behind a disclosure, so the form stays uncluttered. */
+const GUIDE = html `<details class="guide">
+<summary>So funktioniert diese Seite</summary>
+<div>
+<h2>Anzeigen und ausblenden</h2>
+<p>„Auf der Startseite zeigen“ oder „Ausblenden“ wählen und speichern. Ausgeblendet bleibt alles hier gespeichert und lässt sich später wieder zeigen.</p>
+<h2>Text und Datum</h2>
+<p>Zeilenumbrüche im Text erscheinen auch auf der Startseite. Bei „Automatisch ausblenden am“ verschwindet die Anzeige ab 0 Uhr an diesem Tag von selbst, der Inhalt bleibt hier stehen. Wer sie danach wieder zeigen will, setzt ein neues Datum oder leert das Feld. Ein Datum in der Vergangenheit blendet sofort aus.</p>
+<h2>Einträge</h2>
+<ul>
+<li>Unter den Einträgen steht immer ein leerer „Neuer Eintrag“. Ausfüllen und speichern, dann erscheint der nächste leere.</li>
+<li>Höchstens ${LIMITS.entries} Einträge mit je bis zu ${LIMITS.linesPerEntry} weiteren Zeilen.</li>
+<li>Entfernen: Haken bei „Diesen Eintrag löschen“ setzen und speichern.</li>
+</ul>
+<h2>Vorschau und Speichern</h2>
+<p>Die Vorschau unten zeigt beim Tippen, wie die Startseite aussehen wird. Öffentlich wird erst, was Sie speichern, spätestens nach einer Minute.</p>
+<h2>Anmeldung</h2>
+<p>Ist die Anmeldung abgelaufen, erscheint wieder die Anmeldeseite. Dort die eigene E-Mail-Adresse eingeben und den Code aus der Mail eintragen.</p>
+</div>
+</details>`;
 function formPage(state, nonce) {
     const { notice, errors, message, status } = state;
     const entries = notice.entries.map((e, n) => entryFields(e, n));
@@ -126,6 +153,7 @@ function formPage(state, nonce) {
 <main>
 <h1>Hinweis auf der Startseite</h1>
 <p class="status"><strong>Gerade:</strong> ${status}</p>
+${GUIDE}
 ${message ? html `<p class="message" role="status">${message}</p>` : ""}
 ${errors.length > 0 ? html `<div class="errors" role="alert">Bitte prüfen Sie Ihre Angaben, es wurde noch nichts gespeichert:<ul>${errors.map((e) => html `<li>${e}</li>`)}</ul></div>` : ""}
 <form id="form" method="post" action="${BASE}/">

@@ -74,6 +74,8 @@ test("empty storage: the form shows the initial notice", async () => {
   assert.match(text, /value="2030-03-01"/);
   assert.match(text, /Sample Clinic/);
   assert.match(text, /name="entry-1-title"/, "one empty entry to add");
+  assert.match(text, /<details class="guide">\s*<summary>So funktioniert diese Seite<\/summary>/);
+  assert.match(text, /Höchstens 6 Einträge mit je bis zu 6 weiteren Zeilen/);
   const csp = response.headers.get("Content-Security-Policy") ?? "";
   const nonce = /'nonce-([^']+)'/.exec(csp)?.[1];
   assert.ok(nonce);
