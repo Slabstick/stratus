@@ -1,6 +1,6 @@
-// Kleines HTML-Werkzeug für die Render-Funktion der Seite: Werte im Template werden
-// maskiert, Arrays aneinandergehängt, fertiges HTML aus html`` oder roh() bleibt unverändert.
-export class RohesHtml {
+// A small HTML tool for the site's render function: values in the template are escaped,
+// arrays are joined, and finished HTML from html`` or raw() passes through unchanged.
+export class RawHtml {
     html;
     constructor(html) {
         this.html = html;
@@ -9,54 +9,54 @@ export class RohesHtml {
         return this.html;
     }
 }
-const ZEICHEN = {
+const ENTITIES = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;",
 };
-export function maskieren(text) {
-    return text.replace(/[&<>"']/g, (zeichen) => ZEICHEN[zeichen] ?? zeichen);
+export function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (char) => ENTITIES[char] ?? char);
 }
-/** Fertiges HTML, das nicht maskiert werden soll. Nur für eigenes, festes Markup. */
-export function roh(html) {
-    return new RohesHtml(html);
+/** Finished HTML that must not be escaped. Only for your own fixed markup. */
+export function raw(html) {
+    return new RawHtml(html);
 }
-function einsetzen(wert) {
-    if (wert === null || wert === undefined || wert === false)
+function interpolate(value) {
+    if (value === null || value === undefined || value === false)
         return "";
-    if (wert instanceof RohesHtml)
-        return wert.html;
-    if (Array.isArray(wert))
-        return wert.map(einsetzen).join("");
-    return maskieren(String(wert));
+    if (value instanceof RawHtml)
+        return value.html;
+    if (Array.isArray(value))
+        return value.map(interpolate).join("");
+    return escapeHtml(String(value));
 }
-export function html(teile, ...werte) {
-    let ergebnis = teile[0] ?? "";
-    werte.forEach((wert, i) => {
-        ergebnis += einsetzen(wert) + (teile[i + 1] ?? "");
+export function html(strings, ...values) {
+    let result = strings[0] ?? "";
+    values.forEach((value, i) => {
+        result += interpolate(value) + (strings[i + 1] ?? "");
     });
-    return new RohesHtml(ergebnis);
+    return new RawHtml(result);
 }
-/** Text in Zeilen zerlegen, leere Zeilen fallen weg. */
-export function zeilen(text) {
+/** Splits text into trimmed lines, dropping empty ones. */
+export function splitLines(text) {
     return text
         .split(/\r?\n/)
-        .map((zeile) => zeile.trim())
-        .filter((zeile) => zeile !== "");
+        .map((line) => line.trim())
+        .filter((line) => line !== "");
 }
 /**
- * Text mit Zeilenumbrüchen als HTML mit <br>. Optional läuft jede Zeile vorher durch
- * `anpassen`, etwa für geschützte Leerzeichen.
+ * Text with line breaks as HTML with <br>. Each line can first go through `transform`, e.g. to
+ * insert non-breaking spaces.
  */
-export function mitZeilenumbruch(text, anpassen = (zeile) => zeile) {
-    return roh(zeilen(text)
-        .map((zeile) => maskieren(anpassen(zeile)))
+export function withLineBreaks(text, transform = (line) => line) {
+    return raw(splitLines(text)
+        .map((line) => escapeHtml(transform(line)))
         .join("<br>"));
 }
-/** „01234 56789“ → „tel:0123456789“, „+49 (0)30 1234“ → „tel:+49301234“. */
-export function telefonLink(telefon) {
-    const ziffern = telefon.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
-    return `tel:${ziffern.startsWith("+") ? "+" : ""}${ziffern.replace(/\+/g, "")}`;
+/** "01234 56789" → "tel:0123456789", "+49 (0)30 1234" → "tel:+49301234". */
+export function telLink(phone) {
+    const digits = phone.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
+    return `tel:${digits.startsWith("+") ? "+" : ""}${digits.replace(/\+/g, "")}`;
 }

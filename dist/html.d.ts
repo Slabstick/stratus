@@ -1,18 +1,18 @@
-export declare class RohesHtml {
+export declare class RawHtml {
     readonly html: string;
     constructor(html: string);
     toString(): string;
 }
-export declare function maskieren(text: string): string;
-/** Fertiges HTML, das nicht maskiert werden soll. Nur für eigenes, festes Markup. */
-export declare function roh(html: string): RohesHtml;
-export declare function html(teile: TemplateStringsArray, ...werte: unknown[]): RohesHtml;
-/** Text in Zeilen zerlegen, leere Zeilen fallen weg. */
-export declare function zeilen(text: string): string[];
+export declare function escapeHtml(text: string): string;
+/** Finished HTML that must not be escaped. Only for your own fixed markup. */
+export declare function raw(html: string): RawHtml;
+export declare function html(strings: TemplateStringsArray, ...values: unknown[]): RawHtml;
+/** Splits text into trimmed lines, dropping empty ones. */
+export declare function splitLines(text: string): string[];
 /**
- * Text mit Zeilenumbrüchen als HTML mit <br>. Optional läuft jede Zeile vorher durch
- * `anpassen`, etwa für geschützte Leerzeichen.
+ * Text with line breaks as HTML with <br>. Each line can first go through `transform`, e.g. to
+ * insert non-breaking spaces.
  */
-export declare function mitZeilenumbruch(text: string, anpassen?: (zeile: string) => string): RohesHtml;
-/** „01234 56789“ → „tel:0123456789“, „+49 (0)30 1234“ → „tel:+49301234“. */
-export declare function telefonLink(telefon: string): string;
+export declare function withLineBreaks(text: string, transform?: (line: string) => string): RawHtml;
+/** "01234 56789" → "tel:0123456789", "+49 (0)30 1234" → "tel:+49301234". */
+export declare function telLink(phone: string): string;

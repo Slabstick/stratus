@@ -1,165 +1,165 @@
 # stratus
 
-Eine Hinweis-Anzeige für statische Seiten auf Cloudflare Pages, die die Betreiber selbst
-pflegen: Urlaub, Vertretung, kurze Ankündigungen. Steht nichts an, schalten sie die Anzeige aus.
+A notice for static sites on Cloudflare Pages that the site owners edit themselves: holidays,
+cover arrangements, short announcements. When there is nothing to say, they switch it off.
 
-- Die Seite bleibt statisch. Eine Pages Function setzt den Hinweis beim Aufruf in einen
-  Platzhalter. Änderungen sind ohne Neubau online.
-- Gespeichert wird in Cloudflare KV, angemeldet wird über Cloudflare Access mit Einmalcode.
-  Außer Cloudflare ist kein Dienst beteiligt.
-- Ein festes Datenmodell statt frei konfigurierbarer Felder. Das Aussehen bestimmt jede Seite
-  selbst über eine kleine Render-Funktion.
+- The site stays static. A Pages Function puts the notice into a placeholder on each request.
+  Changes go live without a rebuild.
+- Storage is Cloudflare KV, sign-in is Cloudflare Access with a one-time PIN. No service other
+  than Cloudflare is involved.
+- A fixed data model instead of configurable fields. Each site controls the look through a
+  small render function.
 
-## Einbau in fünf Schritten
+The admin page and its messages are in German.
 
-1. Paket installieren und Dateien anlegen:
+## Setup in five steps
+
+1. Install the package and create the files:
 
    ```sh
    npm i github:Slabstick/stratus#v1.0.0
-   npx stratus einbauen
+   npx stratus init
    ```
 
-   `npx stratus` erst nach der Installation aufrufen: Auf npm gehört der Name einem anderen
-   Paket, das npx sonst herunterladen würde.
+   Run `npx stratus` only after installing: the name `stratus` on npm belongs to an unrelated
+   package, which npx would download otherwise.
 
-   Der Befehl legt nur an, was fehlt, und überschreibt nichts:
-   `functions/index.ts`, `functions/verwaltung/[[pfad]].ts`, `src/stratus/render.ts` und
-   `public/_routes.json`. Eine vorhandene `_routes.json` ergänzt er um `/`, `/verwaltung` und
-   `/verwaltung/*`. Gibt es noch keine, übernimmt er die Routen bestehender Functions
-   (etwa `/api/*`), damit sie weiter laufen.
+   The command only creates what is missing and overwrites nothing:
+   `functions/index.ts`, `functions/verwaltung/[[path]].ts`, `src/stratus/render.ts` and
+   `public/_routes.json`. An existing `_routes.json` gets `/`, `/verwaltung` and
+   `/verwaltung/*` added. If there is none yet, the command also includes the routes of
+   existing Functions (such as `/api/*`) so they keep working.
 
-2. Den Platzhalter an die Stelle der Anzeige setzen und die Render-Funktion
-   (`src/stratus/render.ts`) an das Aussehen der Seite anpassen:
+2. Put the placeholder where the notice should appear and adapt the render function
+   (`src/stratus/render.ts`) to the look of the site:
 
    ```html
    <div data-stratus></div>
    ```
 
-   Der Platzhalter bleibt im statischen HTML leer. Mit Tailwind blendet ihn `empty:hidden`
-   aus, solange nichts drin steht. Die Render-Funktion läuft in der Function, nicht im Build.
-   Ihre CSS-Klassen müssen trotzdem im CSS landen: Die Datei muss in einem Ordner liegen, den
-   Tailwind scannt, oder per `@source` eingetragen sein. Sonst ist die Anzeige ungestylt.
+   The placeholder stays empty in the static HTML. With Tailwind, `empty:hidden` hides it as
+   long as it is empty. The render function runs in the Function, not in the build. Its CSS
+   classes must still end up in the CSS: the file has to sit in a folder Tailwind scans, or be
+   added with `@source`. Otherwise the notice is unstyled.
 
-3. KV-Namespace `stratus-<seite>` anlegen (Dashboard: Storage & Databases → KV) und im
-   Pages-Projekt unter Settings → Bindings als KV-Binding `STRATUS` eintragen, für
-   Produktion und Vorschau.
+3. Create a KV namespace `stratus-<site>` (dashboard: Storage & Databases → KV) and add it in
+   the Pages project under Settings → Bindings as KV binding `STRATUS`, for production and
+   preview.
 
-4. Zero Trust einrichten und eine Access-Anwendung (Self-hosted) für
-   `<domain>/verwaltung*` anlegen, Anmeldung per Einmalcode (One-time PIN) an die Adressen,
-   die pflegen dürfen. Dann im Pages-Projekt zwei Variablen eintragen und neu deployen:
+4. Set up Zero Trust and create an Access application (self-hosted) for
+   `<domain>/verwaltung*`, with sign-in by one-time PIN for the addresses allowed to edit.
+   Then add two variables in the Pages project and redeploy:
 
-   | Variable              | Inhalt                                                         |
-   | --------------------- | -------------------------------------------------------------- |
-   | `STRATUS_ACCESS_TEAM` | Team-Domain, z. B. `muster.cloudflareaccess.com`               |
-   | `STRATUS_ACCESS_AUD`  | „Application Audience (AUD) Tag“ der Access-Anwendung          |
+   | Variable              | Value                                              |
+   | --------------------- | -------------------------------------------------- |
+   | `STRATUS_ACCESS_TEAM` | Team domain, e.g. `example.cloudflareaccess.com`   |
+   | `STRATUS_ACCESS_AUD`  | "Application Audience (AUD) Tag" of the Access app |
 
-5. Unter `https://<domain>/verwaltung/` anmelden und den ersten Eintrag speichern.
+5. Sign in at `https://<domain>/verwaltung/` and save the first notice.
 
-## Was die Functions tun
+## What the Functions do
 
-**Startseite (`startseite`).** Holt die fertige Seite über `env.ASSETS`, liest den Eintrag
-aus KV und setzt das HTML der Render-Funktion mit `HTMLRewriter` in `[data-stratus]`. Das
-Datum „ausblenden am“ prüft sie bei jedem Aufruf, ein Neubau ist dafür nicht nötig. Fehlt das
-Binding, ist KV leer oder nicht erreichbar, passt der Eintrag nicht zum Datenmodell oder wirft
-die Render-Funktion, kommt die Seite mit leerem Platzhalter. Browser dürfen die Seite
-60 Sekunden behalten (`Cache-Control: public, max-age=60`). Die Header aus `_headers` bleiben
-erhalten.
+**Home page (`homepage`).** Fetches the built page through `env.ASSETS`, reads the notice from
+KV and puts the HTML of the render function into `[data-stratus]` with `HTMLRewriter`. It
+checks the "until" date on every request, so no rebuild is needed. If the binding is missing,
+KV is empty or unreachable, the stored notice does not match the data model, or the render
+function throws, the page comes with an empty placeholder. Browsers may keep the page for
+60 seconds (`Cache-Control: public, max-age=60`). Headers from `_headers` are kept.
 
-**Verwaltung (`verwaltung`).** Formular auf Deutsch mit Vorschau der echten Startseite.
-Vor allem anderen prüft die Function das Access-Token im Header `Cf-Access-Jwt-Assertion`:
-Signatur gegen die Schlüssel des Teams, Aussteller, Audience, Gültigkeit. Ohne gültiges Token
-antwortet sie mit 403. Das gilt auch unter `*.pages.dev` und den Vorschau-Adressen der
-Branches, die Access nicht schützt. Fehlen die beiden Variablen, ist die Verwaltung
-geschlossen. Formulare werden nur von der eigenen Adresse angenommen.
+**Admin (`admin`).** A form with a preview of the real home page. Before anything else the
+Function verifies the Access token in the `Cf-Access-Jwt-Assertion` header: signature against
+the team's keys, issuer, audience, validity. Without a valid token it answers 403. That also
+holds on `*.pages.dev` and branch preview URLs, which Access does not protect. If the two
+variables are missing, the admin page is closed. Forms are only accepted from the site's own
+origin.
 
-## Datenmodell
+## Data model
 
 ```ts
-interface Hinweis {
-  anzeigen: boolean; // aus: Anzeige weg, Inhalt bleibt gespeichert
-  text: string; // Zeilenumbrüche erlaubt
-  bis?: string; // JJJJ-MM-TT: ab 0 Uhr an diesem Tag ausgeblendet (Europe/Berlin)
-  eintraege: Eintrag[]; // höchstens 6
+interface Notice {
+  enabled: boolean; // off: notice hidden, content stays saved
+  text: string; // line breaks allowed
+  until?: string; // YYYY-MM-DD: hidden from midnight on that day (Europe/Berlin)
+  entries: Entry[]; // at most 6
 }
 
-interface Eintrag {
-  titel: string; // z. B. Name einer Vertretung, Zeilenumbrüche erlaubt
-  zeilen: string[]; // z. B. Straße und Ort
-  telefon?: string;
+interface Entry {
+  title: string; // e.g. name of a practice covering, line breaks allowed
+  lines: string[]; // e.g. street and town
+  phone?: string;
 }
 ```
 
-Gespeichert ist das als JSON unter dem Schlüssel `hinweis`, mit dem Zeitpunkt des letzten
-Speicherns in den Metadaten.
+It is stored as JSON under the key `notice`, with the time of the last save in the metadata.
 
-## Render-Funktion
+## Render function
 
 ```ts
-import { html, mitZeilenumbruch, telefonLink, type Hinweis } from "stratus";
+import { html, withLineBreaks, type Notice } from "stratus";
 
-export function render(hinweis: Hinweis) {
+export function render(notice: Notice) {
   return html`<aside class="rounded-xl bg-white p-6">
-    <p>${mitZeilenumbruch(hinweis.text)}</p>
-    ${hinweis.eintraege.map(
-      (e) => html`<p><strong>${e.titel}</strong><br />${e.zeilen.join(", ")}</p>`,
+    <p>${withLineBreaks(notice.text)}</p>
+    ${notice.entries.map(
+      (e) => html`<p><strong>${e.title}</strong><br />${e.lines.join(", ")}</p>`,
     )}
   </aside>`;
 }
 ```
 
-`html` maskiert alle eingesetzten Werte. Arrays werden aneinandergehängt, `null`, `undefined`
-und `false` ergeben nichts. Weitere Helfer: `mitZeilenumbruch(text, anpassen?)` macht aus
-Zeilen `<br>`, `zeilen(text)` zerlegt Text in Zeilen, `telefonLink("01234 56789")` ergibt
-`tel:0123456789`, `roh(html)` setzt festes Markup unmaskiert ein.
+`html` escapes every interpolated value. Arrays are joined; `null`, `undefined` and `false`
+render nothing. More helpers: `withLineBreaks(text, transform?)` turns lines into `<br>`,
+`splitLines(text)` splits text into lines, `telLink("01234 56789")` gives `tel:0123456789`,
+`raw(html)` inserts fixed markup unescaped.
 
-## Optionen
+## Options
 
 ```ts
-startseite({ render, zeitzone: "Europe/Berlin", cacheSekunden: 60 });
-verwaltung({ render, vorlage, seite: "/", zeitzone: "Europe/Berlin" });
+homepage({ render, timeZone: "Europe/Berlin", cacheSeconds: 60 });
+admin({ render, initial, page: "/", timeZone: "Europe/Berlin" });
 ```
 
-`vorlage` steht im Formular, solange in KV noch nichts gespeichert ist, etwa ein Starteintrag
-beim Umzug. `seite` ist die Seite mit dem Platzhalter, die die Vorschau zeigt.
+`initial` fills the form as long as nothing is saved in KV, e.g. a first notice when moving a
+site. `page` is the page with the placeholder that the preview shows.
 
-## Lokal ausprobieren
+## Trying it locally
 
 ```sh
 npm run build
-npx wrangler pages dev dist --kv STRATUS --binding STRATUS_LOKAL_OHNE_ANMELDUNG=ja
+npx wrangler pages dev dist --kv STRATUS --binding STRATUS_LOCAL_SKIP_AUTH=true
 ```
 
-`STRATUS_LOKAL_OHNE_ANMELDUNG=ja` öffnet die Verwaltung ohne Anmeldung, aber nur für Anfragen
-an `localhost`, `127.0.0.1` oder `[::1]`. Im Pages-Projekt nie setzen.
+`STRATUS_LOCAL_SKIP_AUTH=true` opens the admin page without sign-in, but only for requests to
+`localhost`, `127.0.0.1` or `[::1]`. Never set it in the Pages project.
 
-## Datenschutz
+## Privacy
 
-Die Anzeige ist öffentlich. Keine Angaben zur Gesundheit von Personen und keine anderen
-vertraulichen Daten eintragen. Für die Datenschutzerklärung ändert sich für Besucher nichts:
-Die Anzeige ist HTML von der eigenen Domain. Access und KV sind Cloudflare-Dienste. Wer
-Cloudflare per Auftragsverarbeitungsvertrag nutzt, sollte prüfen, ob dort die Zwecke einzeln
-aufgezählt sind, und die Anmeldung (Access) und Speicherung (KV) ergänzen.
+The notice is public. Do not enter health information about people or any other confidential
+data. For visitors, the privacy policy does not change: the notice is HTML from the site's own
+domain. Access and KV are Cloudflare services. If you use Cloudflare under a data processing
+agreement, check whether it lists purposes one by one, and add sign-in (Access) and storage
+(KV).
 
-## Update
+## Updating
 
 ```sh
 npm i github:Slabstick/stratus#v1.1.0
 ```
 
-Die angelegten Dateien sind dünne Aufrufe ins Paket und ändern sich bei einem Update nicht.
+The files created by `init` are thin calls into the package and do not change on update.
 
-## Entwicklung
+## Development
 
 ```sh
 npm install
-npm run pruefen   # Typen, Tests, Build und Abgleich von dist/
+npm run check   # types, tests, build and dist/ up to date
 ```
 
-`dist/` liegt mit im Repo, weil `npm i github:…` nichts baut. Vor jedem Release
-`npm run pruefen`, dann Version in `package.json` erhöhen, committen und taggen (`v1.1.0`).
-Das Repo ist öffentlich: keine Daten von Kunden, auch nicht in Tests oder im Verlauf. Beispiele
-nur mit erfundenen Namen und `example.com`.
+`dist/` is committed because `npm i github:…` does not build. Before each release run
+`npm run check`, then bump the version in `package.json`, commit and tag (`v1.1.0`).
+The repository is public: no customer data, not in tests and not in the history. Examples
+only with made-up names and `example.com`.
 
-## Lizenz
+## License
 
 MIT

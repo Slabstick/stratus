@@ -1,3 +1,3 @@
-// Für die Pages Functions der Seite (functions/index.ts, functions/verwaltung/[[pfad]].ts).
-export { startseite } from "./startseite.js";
-export { verwaltung } from "./verwaltung.js";
+// For the site's Pages Functions (functions/index.ts, functions/verwaltung/[[path]].ts).
+export { homepage } from "./homepage.js";
+export { admin } from "./admin.js";

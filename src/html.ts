@@ -1,7 +1,7 @@
-// Kleines HTML-Werkzeug für die Render-Funktion der Seite: Werte im Template werden
-// maskiert, Arrays aneinandergehängt, fertiges HTML aus html`` oder roh() bleibt unverändert.
+// A small HTML tool for the site's render function: values in the template are escaped,
+// arrays are joined, and finished HTML from html`` or raw() passes through unchanged.
 
-export class RohesHtml {
+export class RawHtml {
   readonly html: string;
   constructor(html: string) {
     this.html = html;
@@ -11,7 +11,7 @@ export class RohesHtml {
   }
 }
 
-const ZEICHEN: Record<string, string> = {
+const ENTITIES: Record<string, string> = {
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
@@ -19,55 +19,55 @@ const ZEICHEN: Record<string, string> = {
   "'": "&#39;",
 };
 
-export function maskieren(text: string): string {
-  return text.replace(/[&<>"']/g, (zeichen) => ZEICHEN[zeichen] ?? zeichen);
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => ENTITIES[char] ?? char);
 }
 
-/** Fertiges HTML, das nicht maskiert werden soll. Nur für eigenes, festes Markup. */
-export function roh(html: string): RohesHtml {
-  return new RohesHtml(html);
+/** Finished HTML that must not be escaped. Only for your own fixed markup. */
+export function raw(html: string): RawHtml {
+  return new RawHtml(html);
 }
 
-function einsetzen(wert: unknown): string {
-  if (wert === null || wert === undefined || wert === false) return "";
-  if (wert instanceof RohesHtml) return wert.html;
-  if (Array.isArray(wert)) return wert.map(einsetzen).join("");
-  return maskieren(String(wert));
+function interpolate(value: unknown): string {
+  if (value === null || value === undefined || value === false) return "";
+  if (value instanceof RawHtml) return value.html;
+  if (Array.isArray(value)) return value.map(interpolate).join("");
+  return escapeHtml(String(value));
 }
 
-export function html(teile: TemplateStringsArray, ...werte: unknown[]): RohesHtml {
-  let ergebnis = teile[0] ?? "";
-  werte.forEach((wert, i) => {
-    ergebnis += einsetzen(wert) + (teile[i + 1] ?? "");
+export function html(strings: TemplateStringsArray, ...values: unknown[]): RawHtml {
+  let result = strings[0] ?? "";
+  values.forEach((value, i) => {
+    result += interpolate(value) + (strings[i + 1] ?? "");
   });
-  return new RohesHtml(ergebnis);
+  return new RawHtml(result);
 }
 
-/** Text in Zeilen zerlegen, leere Zeilen fallen weg. */
-export function zeilen(text: string): string[] {
+/** Splits text into trimmed lines, dropping empty ones. */
+export function splitLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((zeile) => zeile.trim())
-    .filter((zeile) => zeile !== "");
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
 }
 
 /**
- * Text mit Zeilenumbrüchen als HTML mit <br>. Optional läuft jede Zeile vorher durch
- * `anpassen`, etwa für geschützte Leerzeichen.
+ * Text with line breaks as HTML with <br>. Each line can first go through `transform`, e.g. to
+ * insert non-breaking spaces.
  */
-export function mitZeilenumbruch(
+export function withLineBreaks(
   text: string,
-  anpassen: (zeile: string) => string = (zeile) => zeile,
-): RohesHtml {
-  return roh(
-    zeilen(text)
-      .map((zeile) => maskieren(anpassen(zeile)))
+  transform: (line: string) => string = (line) => line,
+): RawHtml {
+  return raw(
+    splitLines(text)
+      .map((line) => escapeHtml(transform(line)))
       .join("<br>"),
   );
 }
 
-/** „01234 56789“ → „tel:0123456789“, „+49 (0)30 1234“ → „tel:+49301234“. */
-export function telefonLink(telefon: string): string {
-  const ziffern = telefon.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
-  return `tel:${ziffern.startsWith("+") ? "+" : ""}${ziffern.replace(/\+/g, "")}`;
+/** "01234 56789" → "tel:0123456789", "+49 (0)30 1234" → "tel:+49301234". */
+export function telLink(phone: string): string {
+  const digits = phone.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
+  return `tel:${digits.startsWith("+") ? "+" : ""}${digits.replace(/\+/g, "")}`;
 }

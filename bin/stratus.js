@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-import { einbauen, HILFE } from "./einbauen.js";
+import { HELP, init } from "./init.js";
 
-const [befehl, ...rest] = process.argv.slice(2);
+const [command, ...rest] = process.argv.slice(2);
 try {
-  if (befehl === "einbauen") einbauen(rest);
+  if (command === "init") init(rest);
   else {
-    console.log(HILFE);
-    if (befehl && befehl !== "hilfe" && befehl !== "--help") process.exitCode = 1;
+    console.log(HELP);
+    if (command && command !== "help" && command !== "--help") process.exitCode = 1;
   }
-} catch (fehler) {
-  console.error(`stratus: ${fehler instanceof Error ? fehler.message : fehler}`);
+} catch (error) {
+  console.error(`stratus: ${error instanceof Error ? error.message : error}`);
   process.exitCode = 1;
 }

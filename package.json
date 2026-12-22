@@ -1,7 +1,7 @@
 {
   "name": "stratus",
   "version": "1.0.0",
-  "description": "Eine selbst gepflegte Hinweis-Anzeige für statische Seiten auf Cloudflare Pages: Pages Functions, KV und Cloudflare Access.",
+  "description": "A self-edited notice for static sites on Cloudflare Pages: Pages Functions, KV and Cloudflare Access.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -23,13 +23,13 @@
   "files": [
     "dist",
     "bin",
-    "vorlagen"
+    "templates"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node skripte/typen-endungen.mjs",
-    "typen": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json && node scripts/fix-dts-extensions.mjs",
+    "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
-    "pruefen": "npm run typen && npm test && npm run build && git diff --exit-code -- dist"
+    "check": "npm run typecheck && npm test && npm run build && git diff --exit-code -- dist"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
